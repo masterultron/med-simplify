@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  /* Centralized Med Simplify brand tokens — swap once final logo & palette arrive */
+  --brand-primary: #0F4C5C;
+  --brand-primary-dark: #0A3540;
+  --brand-accent: #1B8A7A;
+  --brand-tint: #E6F4F1;
+  --brand-warm: #F4EFE6;
+  --surface-bg: #F8FAF9;
+  --surface-card: #FFFFFF;
+  --ink: #0F172A;
+  --ink-muted: #475569;
+  --emergency: #DC2626;
+  --emergency-dark: #B91C1C;
+}
+
+@layer base {
+  body {
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--ink);
+  }
+
+  h1, h2, h3 {
+    font-family: 'League Spartan', 'Public Sans', sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+.font-display {
+  font-family: 'Norwester', 'Barlow Condensed', 'League Spartan', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.font-heading {
+  font-family: 'League Spartan', 'Public Sans', sans-serif;
+}
+
+.font-body {
+  font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

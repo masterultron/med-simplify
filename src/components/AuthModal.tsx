@@ -177,7 +177,7 @@ export function AuthModal({
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="rounded-xl border border-teal-200 bg-[var(--brand-tint)] p-3.5 text-xs text-slate-700">
+            <div className="rounded-xl border border-purple-200 bg-[var(--brand-tint)] p-3.5 text-xs text-slate-700">
               <div className="flex items-center gap-1.5 font-semibold text-[var(--brand-primary-dark)]">
                 <Sparkles className="h-4 w-4 text-[var(--brand-accent)]" />
                 Demo Shell Quick Access

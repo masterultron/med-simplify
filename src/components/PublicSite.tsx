@@ -77,18 +77,22 @@ export function PublicSite({
           {/* Two-Path Hero */}
           <section className="relative overflow-hidden rounded-3xl bg-[var(--brand-primary-dark)] px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16">
             <div
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl"
-              style={{ background: 'var(--brand-accent)' }}
+              className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-30 blur-3xl"
+              style={{ background: 'var(--brand-highlight)' }}
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full opacity-20 blur-3xl"
+              style={{ background: 'var(--brand-blush)' }}
             />
             <div className="relative max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#fee4f3]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Med Simplify · Telehealth & Health Literacy
               </span>
               <h1 className="mt-5 font-heading text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
                 One point of access. The right care, guided by healthcare professionals.
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-teal-50/90 sm:text-lg">
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-purple-100/90 sm:text-lg">
                 Connect with a qualified doctor through structured telehealth, keep your medical
                 records and prescriptions organized, or explore clear, evidence-based health
                 education.
@@ -99,7 +103,7 @@ export function PublicSite({
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signup')}
-                  className="group flex items-center justify-between rounded-2xl bg-white p-5 text-left text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50"
+                  className="group flex items-center justify-between rounded-2xl bg-white p-5 text-left text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-[#fee4f3]/40"
                 >
                   <div>
                     <div className="flex items-center gap-2 font-heading text-lg font-bold text-[var(--brand-primary-dark)]">
@@ -120,23 +124,23 @@ export function PublicSite({
                 >
                   <div>
                     <div className="flex items-center gap-2 font-heading text-lg font-bold">
-                      <BookOpen className="h-5 w-5 text-teal-200" />
+                      <BookOpen className="h-5 w-5 text-[#fee4f3]" />
                       Explore Health
                     </div>
-                    <p className="mt-1 text-xs text-teal-100/90">
+                    <p className="mt-1 text-xs text-purple-100/90">
                       Medical explainers, Health Scoop alerts, Learning Centre quizzes & guides.
                     </p>
                   </div>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-teal-200 transition group-hover:translate-x-1" />
+                  <ArrowRight className="h-5 w-5 shrink-0 text-[#fee4f3] transition group-hover:translate-x-1" />
                 </button>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-teal-100/90">
+              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-purple-100/90">
                 <span>Returning patient?</span>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('signin')}
-                  className="font-semibold text-white underline underline-offset-4 hover:text-teal-200"
+                  className="font-semibold text-white underline underline-offset-4 hover:text-[#fee4f3]"
                 >
                   Sign In to Patient Portal
                 </button>
@@ -185,8 +189,8 @@ export function PublicSite({
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl bg-[var(--brand-tint)] p-6 sm:p-8">
-              <span className="inline-block rounded-full bg-white px-3 py-1 font-display text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)]">
+            <div className="mt-6 rounded-2xl bg-[var(--brand-cream)] p-6 sm:p-8">
+              <span className="inline-block rounded-full bg-[var(--brand-blush)] px-3 py-1 font-display text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary-dark)]">
                 {currentSlide.badge}
               </span>
               <h3 className="mt-3 text-xl font-bold text-slate-900 sm:text-2xl">
@@ -256,7 +260,7 @@ export function PublicSite({
           </section>
 
           {/* Sign-In / Sign-Up Strip */}
-          <section className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-teal-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
+          <section className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-purple-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
             <div>
               <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 Patient Portal Access
@@ -291,19 +295,26 @@ export function PublicSite({
 
       {activeSection === 'about' && (
         <div className="space-y-10">
-          <header className="max-w-3xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-              About Med Simplify
-            </p>
-            <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-              Making trusted medical care and health literacy clear, human, and accessible.
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
-              Med Simplify bridges the gap between everyday health questions and safe,
-              clinician-led care—combining structured telehealth consultations, laboratory and
-              pharmacy coordination, hospital referral pathways, and plain-language health
-              education.
-            </p>
+          <header className="flex flex-col justify-between gap-6 rounded-3xl border border-purple-100 bg-[var(--brand-cream)]/60 p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="max-w-2xl">
+              <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
+                About Med Simplify
+              </p>
+              <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">
+                Making trusted medical care and health literacy clear, human, and accessible.
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                Med Simplify bridges the gap between everyday health questions and safe,
+                clinician-led care—combining structured telehealth consultations, laboratory and
+                pharmacy coordination, hospital referral pathways, and plain-language health
+                education.
+              </p>
+            </div>
+            <img
+              src="/assets/med-simplify-stacked.png"
+              alt="Med Simplify"
+              className="h-32 w-auto shrink-0 self-center object-contain sm:h-36"
+            />
           </header>
 
           <div className="grid gap-5 md:grid-cols-3">
@@ -373,13 +384,13 @@ export function PublicSite({
       {activeSection === 'telehealth' && (
         <div className="space-y-12">
           <header className="rounded-3xl bg-[var(--brand-primary-dark)] p-8 text-white sm:p-10">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#fee4f3]">
               Med Simplify — Telehealth
             </p>
             <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
               How It Works: 8 Steps From Consultation to Continuity of Care
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-teal-50/90 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-purple-100/90 sm:text-base">
               One point of access. The right care, guided by healthcare professionals—with explicit
               consent at every step and coordinated lab, pharmacy, and hospital pathways.
             </p>
@@ -387,7 +398,7 @@ export function PublicSite({
               <button
                 type="button"
                 onClick={() => onOpenAuth('signup')}
-                className="rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-teal-50"
+                className="rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fee4f3]/50"
               >
                 Start a Consultation Request
               </button>
@@ -590,16 +601,23 @@ export function PublicSite({
 
       {activeSection === 'scoop' && (
         <div className="space-y-8">
-          <header>
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-              The Health Scoop
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-              Health News, Outbreaks, Drug Alerts & Policy
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              Timely local and global health updates translated into clear, practical guidance.
-            </p>
+          <header className="overflow-hidden rounded-3xl border border-[#00834a]/20 bg-[#FDFBF5] p-6 shadow-xs sm:p-8">
+            <img
+              src="/assets/nigeria-health-brief.png"
+              alt="Nigeria Health Brief by Med Simplify"
+              className="mx-auto max-h-28 w-auto object-contain sm:max-h-36"
+            />
+            <div className="mt-4 text-center">
+              <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-green)]">
+                The Health Scoop
+              </p>
+              <h1 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                Health News, Outbreaks, Drug Alerts & Policy
+              </h1>
+              <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
+                Timely local and global health updates translated into clear, practical guidance.
+              </p>
+            </div>
           </header>
 
           <div className="grid gap-5 md:grid-cols-2">

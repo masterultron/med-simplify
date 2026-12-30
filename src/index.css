@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Centralized Med Simplify brand tokens — swap once final logo & palette arrive */
-  --brand-primary: #0F4C5C;
-  --brand-primary-dark: #0A3540;
-  --brand-accent: #1B8A7A;
-  --brand-tint: #E6F4F1;
-  --brand-warm: #F4EFE6;
-  --surface-bg: #F8FAF9;
-  --surface-card: #FFFFFF;
-  --ink: #0F172A;
-  --ink-muted: #475569;
-  --emergency: #DC2626;
-  --emergency-dark: #B91C1C;
+  /* Official Med Simplify brand palette */
+  --brand-primary-dark: #34047c;
+  --brand-primary: #3c0e7c;
+  --brand-accent: #7431dc;
+  --brand-highlight: #8744ff;
+  --brand-green: #00834a;
+  --brand-green-dark: #006600;
+  --brand-blush: #fee4f3;
+  --brand-cream: #fff2df;
+  --brand-tint: #f4eeff;
+  --surface-bg: #fdfbff;
+  --surface-card: #ffffff;
+  --ink: #1a1033;
+  --ink-muted: #524a6b;
+  --emergency: #dc2626;
+  --emergency-dark: #b91c1c;
 }
 
 @layer base {

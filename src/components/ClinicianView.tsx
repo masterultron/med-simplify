@@ -56,7 +56,7 @@ export function ClinicianView({
     <main className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-slate-900 p-6 text-white">
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#fee4f3]">
             Clinician-Only Workspace (Steps 6, 8 & 9)
           </p>
           <h1 className="mt-1 text-2xl font-extrabold">

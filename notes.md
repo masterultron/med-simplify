@@ -28,3 +28,8 @@ Step-by-step log of tasks, architecture decisions, and code written for **Med Si
 - `src/utils/nasibiClinical.test.ts`: Added 8 Vitest unit/guardrail tests covering emergency red-flag escalation, diagnosis/prescription/triage refusals, consent enforcement, and handover generation.
 - `docs/SUPABASE_SCHEMA.sql` & `.env.example`: Added free-tier Supabase schema and environment template for production rollout.
 - Verified with `npm test` and `npm run build`.
+
+## Step 6: Official Brand Palette & Logos Applied
+- Replaced placeholder teal tokens in `src/index.css` with official Med Simplify brand colors: `#34047c`, `#3c0e7c`, `#7431dc`, `#8744ff`, `#00834a`, `#006600`, `#fee4f3`, and `#fff2df`.
+- Removed baked checkerboard backgrounds from the horizontal and stacked Med Simplify PNG logos and saved transparent RGBA assets under `public/assets/med-simplify-horizontal.png`, `public/assets/med-simplify-stacked.png`, and `public/assets/nigeria-health-brief.png`.
+- Updated `BrandMark.tsx`, `index.html`, `PublicSite.tsx` (including Nigeria Health Brief masthead in Health Scoop and stacked logo in About Us), `PatientPortal.tsx`, `NasibiIntakePanel.tsx`, `AuthModal.tsx`, and `ClinicianView.tsx` to use the official brand palette and logos.

@@ -110,7 +110,7 @@ export function PatientPortal({
       {/* Patient Banner + Prominent Red Emergency Override Button */}
       <section className="no-print flex flex-col justify-between gap-4 rounded-3xl bg-[var(--brand-primary-dark)] p-6 text-white shadow-lg sm:flex-row sm:items-center">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-teal-200">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#fee4f3]">
             <span className="font-display font-semibold uppercase tracking-[0.14em]">
               Med Simplify Patient Portal
             </span>
@@ -122,7 +122,7 @@ export function PatientPortal({
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">
             Welcome, {patient.fullName}
           </h1>
-          <p className="mt-1 text-xs text-teal-100/90">
+          <p className="mt-1 text-xs text-purple-100/90">
             Age {patient.age} · Blood Group: {patient.bloodGroup} · Allergies:{' '}
             {patient.allergies.length ? patient.allergies.join(', ') : 'None recorded'}
           </p>
@@ -140,7 +140,7 @@ export function PatientPortal({
           <button
             type="button"
             onClick={onSwitchToClinician}
-            className="text-xs font-medium text-teal-200 underline underline-offset-4 hover:text-white"
+            className="text-xs font-medium text-[#fee4f3] underline underline-offset-4 hover:text-white"
           >
             Switch to Clinician Handover View (Demo)
           </button>

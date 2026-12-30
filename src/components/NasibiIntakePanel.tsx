@@ -205,7 +205,7 @@ export function NasibiIntakePanel({
 
       {/* Step Consent Gate */}
       {!intakeConsent ? (
-        <div className="rounded-2xl border border-teal-200 bg-[var(--brand-tint)] p-6">
+        <div className="rounded-2xl border border-purple-200 bg-[var(--brand-tint)] p-6">
           <h4 className="font-heading text-base font-bold text-[var(--brand-primary-dark)]">
             Consent Checkpoint Before Intake (Guardrail)
           </h4>

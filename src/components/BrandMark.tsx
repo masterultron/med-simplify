@@ -2,34 +2,27 @@ import { PhoneCall } from 'lucide-react'
 import { EMERGENCY_PHONE, EMERGENCY_TEL_URI } from '../data/medSimplifyData'
 
 interface BrandMarkProps {
-  compact?: boolean
+  variant?: 'horizontal' | 'stacked'
+  className?: string
 }
 
-export function BrandMark({ compact = false }: BrandMarkProps) {
+export function BrandMark({ variant = 'horizontal', className = '' }: BrandMarkProps) {
+  if (variant === 'stacked') {
+    return (
+      <img
+        src="/assets/med-simplify-stacked.png"
+        alt="Med Simplify"
+        className={`h-24 w-auto select-none object-contain ${className}`}
+      />
+    )
+  }
+
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      <div
-        className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
-        style={{ background: 'linear-gradient(135deg, var(--brand-primary), var(--brand-accent))' }}
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
-          <rect x="13" y="5" width="6" height="22" rx="2.5" fill="currentColor" />
-          <rect x="5" y="13" width="22" height="6" rx="2.5" fill="currentColor" />
-          <circle cx="24" cy="8" r="2.5" fill="#A7F3D0" />
-        </svg>
-      </div>
-      {!compact && (
-        <div className="leading-none">
-          <div className="font-heading text-lg font-extrabold tracking-tight text-[var(--brand-primary-dark)]">
-            MED SIMPLIFY
-          </div>
-          <div className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
-            Care, Simplified
-          </div>
-        </div>
-      )}
-    </div>
+    <img
+      src="/assets/med-simplify-horizontal.png"
+      alt="Med Simplify"
+      className={`h-11 w-auto select-none object-contain sm:h-12 ${className}`}
+    />
   )
 }
 

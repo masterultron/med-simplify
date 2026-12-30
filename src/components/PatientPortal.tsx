@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Activity,
+  Bell,
   Calendar,
   CheckCircle2,
   ClipboardList,
@@ -33,6 +34,7 @@ import type {
   Prescription,
   RecordsSubTab,
 } from '../types/medSimplify'
+import type { FollowupReminder, IntakeFormPatch } from '../utils/nasibiBridge'
 import { NasibiIntakePanel } from './NasibiIntakePanel'
 
 interface PatientPortalProps {
@@ -42,6 +44,15 @@ interface PatientPortalProps {
   prescriptions: Prescription[]
   labRequests: LabRequest[]
   labResults: LabResult[]
+  followupReminders: FollowupReminder[]
+  emergencyOverridden: boolean
+  emergencyRedFlags: string[]
+  intakeConsentVerified: boolean
+  externalIntakePatch: IntakeFormPatch | null
+  externalHandover: HandoverSummary | null
+  onTriggerEmergencyOverride: (flags?: string[]) => void
+  onResetEmergencyOverride: () => void
+  onIntakeConsentChange: (consented: boolean) => void
   onSubmitHandover: (handover: HandoverSummary, channel: 'Secure Chat' | 'Video Consultation') => void
   onBookAppointment: (apt: Appointment) => void
   onRequestPharmacyDelivery: (rxId: string) => void
@@ -57,6 +68,15 @@ export function PatientPortal({
   prescriptions,
   labRequests,
   labResults,
+  followupReminders,
+  emergencyOverridden,
+  emergencyRedFlags,
+  intakeConsentVerified,
+  externalIntakePatch,
+  externalHandover,
+  onTriggerEmergencyOverride,
+  onResetEmergencyOverride,
+  onIntakeConsentChange,
   onSubmitHandover,
   onBookAppointment,
   onRequestPharmacyDelivery,
@@ -67,7 +87,6 @@ export function PatientPortal({
   const [pillar, setPillar] = useState<PortalPillar>('my-care')
   const [careTab, setCareTab] = useState<CareSubTab>('speak')
   const [recordsTab, setRecordsTab] = useState<RecordsSubTab>('history')
-  const [emergencyOverridden, setEmergencyOverridden] = useState(false)
   const [printableLab, setPrintableLab] = useState<LabRequest | null>(null)
 
   const [bookingDate, setBookingDate] = useState('2027-01-03')
@@ -76,10 +95,17 @@ export function PatientPortal({
   const [bookingReason, setBookingReason] = useState('')
   const [bookingSuccess, setBookingSuccess] = useState(false)
 
+  useEffect(() => {
+    if (emergencyOverridden) {
+      setPillar('my-care')
+      setCareTab('speak')
+    }
+  }, [emergencyOverridden])
+
   const handleGlobalEmergencyClick = () => {
     setPillar('my-care')
     setCareTab('speak')
-    setEmergencyOverridden(true)
+    onTriggerEmergencyOverride()
   }
 
   const handleBookSubmit = (e: React.FormEvent) => {
@@ -239,10 +265,15 @@ export function PatientPortal({
             <NasibiIntakePanel
               patient={patient}
               emergencyOverridden={emergencyOverridden}
-              onTriggerEmergencyOverride={() => setEmergencyOverridden(true)}
-              onResetEmergencyOverride={() => setEmergencyOverridden(false)}
+              emergencyRedFlags={emergencyRedFlags}
+              externalIntakeConsent={intakeConsentVerified}
+              externalIntakePatch={externalIntakePatch}
+              externalHandover={externalHandover}
+              onTriggerEmergencyOverride={onTriggerEmergencyOverride}
+              onResetEmergencyOverride={onResetEmergencyOverride}
               onSubmitHandover={onSubmitHandover}
               onRecordConsent={onRecordConsent}
+              onIntakeConsentChange={onIntakeConsentChange}
             />
           )}
 
@@ -355,6 +386,28 @@ export function PatientPortal({
 
           {careTab === 'consultations' && (
             <div className="space-y-4">
+              {followupReminders.length > 0 && (
+                <div className="rounded-2xl border border-purple-200 bg-[var(--brand-tint)] p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                    <Bell className="h-4 w-4 text-[var(--brand-accent)]" />
+                    <span>Step 11 · Clinician-Approved Follow-up Reminders (Nasībī)</span>
+                  </div>
+                  <ul className="mt-3 space-y-2">
+                    {followupReminders.map((rem) => (
+                      <li
+                        key={rem.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 text-xs shadow-xs"
+                      >
+                        <span className="font-semibold text-slate-900">{rem.label}</span>
+                        <span className="rounded-full bg-[var(--brand-tint)] px-2.5 py-0.5 font-semibold text-[var(--brand-primary)]">
+                          {rem.when}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {consultations.map((con) => (
                 <div
                   key={con.id}

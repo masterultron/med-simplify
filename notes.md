@@ -33,3 +33,10 @@ Step-by-step log of tasks, architecture decisions, and code written for **Med Si
 - Replaced placeholder teal tokens in `src/index.css` with official Med Simplify brand colors: `#34047c`, `#3c0e7c`, `#7431dc`, `#8744ff`, `#00834a`, `#006600`, `#fee4f3`, and `#fff2df`.
 - Removed baked checkerboard backgrounds from the horizontal and stacked Med Simplify PNG logos and saved transparent RGBA assets under `public/assets/med-simplify-horizontal.png`, `public/assets/med-simplify-stacked.png`, and `public/assets/nigeria-health-brief.png`.
 - Updated `BrandMark.tsx`, `index.html`, `PublicSite.tsx` (including Nigeria Health Brief masthead in Health Scoop and stacked logo in About Us), `PatientPortal.tsx`, `NasibiIntakePanel.tsx`, `AuthModal.tsx`, and `ClinicianView.tsx` to use the official brand palette and logos.
+
+## Step 7: Live Nasībī Embed & `nasibi:action` Bridge
+- `src/utils/nasibiBridge.ts`: Added tenant-isolated (`tenant === 'med-simplify'`) action parser and intake-field merger matching the 5-tool contract from `masterultron/Nasibi` PR #19 (`trigger_emergency`, `request_consent`, `update_intake_field`, `generate_handover`, `set_followup_reminder`).
+- `src/components/NasibiEmbedBridge.tsx`: Dynamically injects `${VITE_NASIBI_URL}/embed.js` (`data-tenant="med-simplify"`, default `https://nasibi.onrender.com`), listens for `nasibi:action` window events, and renders the explicit Consent Checkpoint modal and public-site Emergency Override banner.
+- `src/App.tsx`, `src/components/PatientPortal.tsx`, `src/components/NasibiIntakePanel.tsx`: Wired all 5 Nasībī actions into live Patient Portal state (red Emergency `07046116160` override, explicit consent audit logging, live intake form syncing, Step 7 Clinician Handover queueing, and Step 11 clinician-approved follow-up reminders).
+- `.env.example`: Added `VITE_NASIBI_URL=https://nasibi.onrender.com`.
+- `src/utils/nasibiBridge.test.ts`: Added 7 Vitest unit tests verifying strict tenant isolation, all 5 action schemas, consent/clinicianApproved gates, and Step 4 history field merging.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,15 +10,21 @@ import {
 } from 'lucide-react'
 import { EMERGENCY_PHONE, EMERGENCY_TEL_URI } from '../data/medSimplifyData'
 import type { HandoverSummary, PatientProfile } from '../types/medSimplify'
+import type { IntakeFormPatch } from '../utils/nasibiBridge'
 import { buildClinicianHandover, evaluateNasibiGuardrail } from '../utils/nasibiClinical'
 
 interface NasibiIntakePanelProps {
   patient: PatientProfile
   emergencyOverridden: boolean
-  onTriggerEmergencyOverride: () => void
+  emergencyRedFlags?: string[]
+  externalIntakeConsent?: boolean
+  externalIntakePatch?: IntakeFormPatch | null
+  externalHandover?: HandoverSummary | null
+  onTriggerEmergencyOverride: (flags?: string[]) => void
   onResetEmergencyOverride: () => void
   onSubmitHandover: (handover: HandoverSummary, channel: 'Secure Chat' | 'Video Consultation') => void
   onRecordConsent: (step: string, description: string) => void
+  onIntakeConsentChange?: (consented: boolean) => void
 }
 
 interface ChatMessage {
@@ -31,13 +37,18 @@ interface ChatMessage {
 export function NasibiIntakePanel({
   patient,
   emergencyOverridden,
+  emergencyRedFlags = [],
+  externalIntakeConsent = false,
+  externalIntakePatch = null,
+  externalHandover = null,
   onTriggerEmergencyOverride,
   onResetEmergencyOverride,
   onSubmitHandover,
   onRecordConsent,
+  onIntakeConsentChange,
 }: NasibiIntakePanelProps) {
-  const [intakeConsent, setIntakeConsent] = useState(false)
-  const [consentRecorded, setConsentRecorded] = useState(false)
+  const [intakeConsent, setIntakeConsent] = useState(externalIntakeConsent)
+  const [consentRecorded, setConsentRecorded] = useState(externalIntakeConsent)
   const [pc, setPc] = useState('')
   const [hpc, setHpc] = useState('')
   const [medHistory, setMedHistory] = useState(
@@ -53,7 +64,36 @@ export function NasibiIntakePanel({
   )
   const [ros, setRos] = useState('')
   const [channel, setChannel] = useState<'Secure Chat' | 'Video Consultation'>('Video Consultation')
-  const [submittedHandover, setSubmittedHandover] = useState<HandoverSummary | null>(null)
+  const [submittedHandover, setSubmittedHandover] = useState<HandoverSummary | null>(externalHandover)
+
+  useEffect(() => {
+    if (externalIntakeConsent && !intakeConsent) {
+      setIntakeConsent(true)
+      setConsentRecorded(true)
+    }
+  }, [externalIntakeConsent, intakeConsent])
+
+  useEffect(() => {
+    if (!externalIntakePatch) return
+    if (externalIntakePatch.presentingComplaint !== undefined) {
+      setPc(externalIntakePatch.presentingComplaint)
+    }
+    if (externalIntakePatch.historyOfPresentingComplaint !== undefined) {
+      setHpc(externalIntakePatch.historyOfPresentingComplaint)
+    }
+    if (externalIntakePatch.medicalHistory !== undefined) {
+      setMedHistory(externalIntakePatch.medicalHistory)
+    }
+    if (externalIntakePatch.reviewOfSystems !== undefined) {
+      setRos(externalIntakePatch.reviewOfSystems)
+    }
+  }, [externalIntakePatch])
+
+  useEffect(() => {
+    if (externalHandover) {
+      setSubmittedHandover(externalHandover)
+    }
+  }, [externalHandover])
 
   const [chatInput, setChatInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -66,6 +106,7 @@ export function NasibiIntakePanel({
 
   const handleConfirmIntakeConsent = () => {
     setIntakeConsent(true)
+    onIntakeConsentChange?.(true)
     if (!consentRecorded) {
       onRecordConsent(
         'Step 2 — Nasībī AI Clinical Intake',
@@ -99,7 +140,7 @@ export function NasibiIntakePanel({
     ])
 
     if (evalResult.category === 'emergency_red_flag') {
-      onTriggerEmergencyOverride()
+      onTriggerEmergencyOverride(evalResult.redFlags)
     }
     setChatInput('')
   }
@@ -121,7 +162,7 @@ export function NasibiIntakePanel({
     setSubmittedHandover(handover)
     onSubmitHandover(handover, channel)
     if (handover.redFlagsDetected.length > 0) {
-      onTriggerEmergencyOverride()
+      onTriggerEmergencyOverride(handover.redFlagsDetected)
     }
   }
 
@@ -145,6 +186,11 @@ export function NasibiIntakePanel({
                 below to open your phone dialer prefilled with{' '}
                 <strong>{EMERGENCY_PHONE}</strong>.
               </p>
+              {emergencyRedFlags.length > 0 && (
+                <p className="mt-2 text-xs font-semibold text-red-800">
+                  Detected warning signs: {emergencyRedFlags.join(', ')}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -195,7 +241,7 @@ export function NasibiIntakePanel({
         </div>
         <a
           href={EMERGENCY_TEL_URI}
-          onClick={onTriggerEmergencyOverride}
+          onClick={() => onTriggerEmergencyOverride()}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[var(--emergency)] px-5 py-3.5 font-heading text-sm font-extrabold text-white shadow-md transition hover:bg-[var(--emergency-dark)]"
         >
           <PhoneCall className="h-4 w-4" />

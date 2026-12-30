@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  /* Official Med Simplify brand palette */
+  --brand-primary-dark: #34047c;
+  --brand-primary: #3c0e7c;
+  --brand-accent: #7431dc;
+  --brand-highlight: #8744ff;
+  --brand-green: #00834a;
+  --brand-green-dark: #006600;
+  --brand-blush: #fee4f3;
+  --brand-cream: #fff2df;
+  --brand-tint: #f4eeff;
+  --surface-bg: #fdfbff;
+  --surface-card: #ffffff;
+  --ink: #1a1033;
+  --ink-muted: #524a6b;
+  --emergency: #dc2626;
+  --emergency-dark: #b91c1c;
+}
+
+@layer base {
+  body {
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--ink);
+  }
+
+  h1, h2, h3 {
+    font-family: 'League Spartan', 'Public Sans', sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+.font-display {
+  font-family: 'Norwester', 'Barlow Condensed', 'League Spartan', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.font-heading {
+  font-family: 'League Spartan', 'Public Sans', sans-serif;
+}
+
+.font-body {
+  font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

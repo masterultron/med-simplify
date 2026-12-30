@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { LogOut, Menu, PhoneCall, ShieldCheck, UserCircle2, X } from 'lucide-react'
 import { AuthModal } from './components/AuthModal'
 import { BrandMark } from './components/BrandMark'
 import { ClinicianView } from './components/ClinicianView'
+import { NasibiEmbedBridge } from './components/NasibiEmbedBridge'
 import { PatientPortal } from './components/PatientPortal'
 import { PublicSite } from './components/PublicSite'
 import { TermsConsentModal } from './components/TermsConsentModal'
@@ -27,6 +28,15 @@ import type {
   Prescription,
   PublicSection,
 } from './types/medSimplify'
+import {
+  applyIntakeFieldUpdate,
+  CONSENT_CHECKPOINT_META,
+  type ConsentCheckpoint,
+  type FollowupReminder,
+  type IntakeFormPatch,
+  type NasibiAction,
+} from './utils/nasibiBridge'
+import { buildClinicianHandover } from './utils/nasibiClinical'
 
 const STORAGE_KEY = 'med-simplify-demo-state-v1'
 
@@ -49,13 +59,18 @@ interface PersistedState {
   prescriptions: Prescription[]
   labRequests: LabRequest[]
   labResults: LabResult[]
+  followupReminders?: FollowupReminder[]
 }
 
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      return JSON.parse(raw) as PersistedState
+      const parsed = JSON.parse(raw) as PersistedState
+      return {
+        ...parsed,
+        followupReminders: parsed.followupReminders ?? [],
+      }
     }
   } catch {
     // Ignore storage read errors and fall back to defaults
@@ -68,6 +83,7 @@ function loadState(): PersistedState {
     prescriptions: INITIAL_PRESCRIPTIONS,
     labRequests: INITIAL_LAB_REQUESTS,
     labResults: INITIAL_LAB_RESULTS,
+    followupReminders: [],
   }
 }
 
@@ -81,6 +97,22 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin')
   const [termsOpen, setTermsOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Live Nasībī embed & action bridge state
+  const [emergencyOverridden, setEmergencyOverridden] = useState(false)
+  const [emergencyRedFlags, setEmergencyRedFlags] = useState<string[]>([])
+  const [publicEmergencyFlags, setPublicEmergencyFlags] = useState<string[] | null>(null)
+  const [pendingConsent, setPendingConsent] = useState<ConsentCheckpoint | null>(null)
+  const [intakeConsentVerified, setIntakeConsentVerified] = useState(false)
+  const [intakeDraft, setIntakeDraft] = useState({
+    presentingComplaint: '',
+    historyOfPresentingComplaint: '',
+    medicalHistory: '',
+    reviewOfSystems: '',
+  })
+  const [externalIntakePatch, setExternalIntakePatch] = useState<IntakeFormPatch | null>(null)
+  const [externalHandover, setExternalHandover] = useState<HandoverSummary | null>(null)
+  const [bridgeNotice, setBridgeNotice] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -119,7 +151,7 @@ export default function App() {
     setPublicSection('home')
   }
 
-  const handleRecordConsent = (step: string, description: string) => {
+  const handleRecordConsent = useCallback((step: string, description: string) => {
     setState((prev) => {
       if (!prev.patient) return prev
       const now = new Date().toISOString().slice(0, 16).replace('T', ' ')
@@ -134,27 +166,150 @@ export default function App() {
         },
       }
     })
-  }
+  }, [])
 
-  const handleSubmitHandover = (
-    handover: HandoverSummary,
-    channel: 'Secure Chat' | 'Video Consultation',
-  ) => {
-    const newConsultation: Consultation = {
-      id: `CON-${Math.floor(400 + Math.random() * 500)}`,
-      date: new Date().toISOString().slice(0, 10),
-      doctorName: 'Dr. Zainab Musa (Assigned Clinician)',
-      chiefComplaint: handover.presentingComplaint,
-      channel,
-      status: 'Awaiting Clinician Review',
-      handoverId: handover.id,
-    }
-    setState((prev) => ({
-      ...prev,
-      handovers: [handover, ...prev.handovers],
-      consultations: [newConsultation, ...prev.consultations],
-    }))
-  }
+  const handleSubmitHandover = useCallback(
+    (handover: HandoverSummary, channel: 'Secure Chat' | 'Video Consultation') => {
+      const newConsultation: Consultation = {
+        id: `CON-${Math.floor(400 + Math.random() * 500)}`,
+        date: new Date().toISOString().slice(0, 10),
+        doctorName: 'Dr. Zainab Musa (Assigned Clinician)',
+        chiefComplaint: handover.presentingComplaint,
+        channel,
+        status: 'Awaiting Clinician Review',
+        handoverId: handover.id,
+      }
+      setState((prev) => ({
+        ...prev,
+        handovers: [handover, ...prev.handovers],
+        consultations: [newConsultation, ...prev.consultations],
+      }))
+    },
+    [],
+  )
+
+  const handleTriggerEmergency = useCallback(
+    (flags?: string[]) => {
+      const nextFlags = flags ?? []
+      setEmergencyRedFlags(nextFlags)
+      setEmergencyOverridden(true)
+      if (state.patient) {
+        setViewMode('portal')
+      } else {
+        setPublicEmergencyFlags(nextFlags)
+      }
+    },
+    [state.patient],
+  )
+
+  const handleApproveConsentCheckpoint = useCallback(
+    (checkpoint: ConsentCheckpoint) => {
+      const meta = CONSENT_CHECKPOINT_META[checkpoint]
+      handleRecordConsent(meta.step, meta.description)
+      if (checkpoint === 'intake') {
+        setIntakeConsentVerified(true)
+      }
+      setPendingConsent(null)
+      setBridgeNotice(`Recorded consent checkpoint: ${meta.step}`)
+    },
+    [handleRecordConsent],
+  )
+
+  const handleNasibiActions = useCallback(
+    (actions: NasibiAction[]) => {
+      for (const action of actions) {
+        switch (action.tool) {
+          case 'trigger_emergency': {
+            handleTriggerEmergency(action.args.redFlags)
+            break
+          }
+
+          case 'request_consent': {
+            setPendingConsent(action.args.checkpoint)
+            break
+          }
+
+          case 'update_intake_field': {
+            if (action.args.step >= 2 && !intakeConsentVerified) {
+              setPendingConsent('intake')
+              setBridgeNotice('Consent is required before Nasībī updates clinical intake fields.')
+              break
+            }
+            setIntakeDraft((prev) => {
+              const patch = applyIntakeFieldUpdate(prev, action.args)
+              if (Object.keys(patch).length > 0) {
+                setExternalIntakePatch({ ...patch })
+                setBridgeNotice(`Nasībī updated intake field: ${action.args.field}`)
+                return { ...prev, ...patch }
+              }
+              return prev
+            })
+            break
+          }
+
+          case 'generate_handover': {
+            if (!intakeConsentVerified) {
+              setPendingConsent('intake')
+              setBridgeNotice('Please confirm intake consent before generating a Clinician Handover.')
+              break
+            }
+            const activePatient = state.patient ?? DEMO_PATIENT
+            const handover = buildClinicianHandover({
+              patientName: activePatient.fullName,
+              patientAge: activePatient.age,
+              consentVerified: true,
+              presentingComplaint: action.args.presentingComplaint,
+              historyOfPresentingComplaint: action.args.historyOfPresentingComplaint,
+              medicalHistory: action.args.medicalHistory ?? intakeDraft.medicalHistory,
+              reviewOfSystems: action.args.reviewOfSystems ?? intakeDraft.reviewOfSystems,
+            })
+            const mergedFlags = Array.from(
+              new Set([...handover.redFlagsDetected, ...action.args.redFlagsDetected]),
+            )
+            const finalHandover: HandoverSummary = {
+              ...handover,
+              redFlagsDetected: mergedFlags,
+              triageStatus: mergedFlags.length > 0 ? 'Emergency Escalated' : handover.triageStatus,
+            }
+            setExternalHandover(finalHandover)
+            handleSubmitHandover(finalHandover, 'Video Consultation')
+            if (state.patient) {
+              setViewMode('portal')
+            }
+            if (mergedFlags.length > 0) {
+              handleTriggerEmergency(mergedFlags)
+            }
+            setBridgeNotice(`Clinician Handover ${finalHandover.id} queued for clinician review.`)
+            break
+          }
+
+          case 'set_followup_reminder': {
+            const reminder: FollowupReminder = {
+              id: `REM-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+              label: action.args.label,
+              when: action.args.when ?? 'As scheduled by clinician',
+              clinicianApproved: true,
+              createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            }
+            setState((prev) => ({
+              ...prev,
+              followupReminders: [reminder, ...(prev.followupReminders ?? [])],
+            }))
+            setBridgeNotice(`Clinician-approved reminder saved: ${reminder.label}`)
+            break
+          }
+        }
+      }
+    },
+    [
+      handleSubmitHandover,
+      handleTriggerEmergency,
+      intakeConsentVerified,
+      intakeDraft.medicalHistory,
+      intakeDraft.reviewOfSystems,
+      state.patient,
+    ],
+  )
 
   const handleBookAppointment = (apt: Appointment) => {
     setState((prev) => ({
@@ -420,6 +575,18 @@ export default function App() {
             prescriptions={state.prescriptions}
             labRequests={state.labRequests}
             labResults={state.labResults}
+            followupReminders={state.followupReminders ?? []}
+            emergencyOverridden={emergencyOverridden}
+            emergencyRedFlags={emergencyRedFlags}
+            intakeConsentVerified={intakeConsentVerified}
+            externalIntakePatch={externalIntakePatch}
+            externalHandover={externalHandover}
+            onTriggerEmergencyOverride={handleTriggerEmergency}
+            onResetEmergencyOverride={() => {
+              setEmergencyOverridden(false)
+              setEmergencyRedFlags([])
+            }}
+            onIntakeConsentChange={setIntakeConsentVerified}
             onSubmitHandover={handleSubmitHandover}
             onBookAppointment={handleBookAppointment}
             onRequestPharmacyDelivery={handleRequestPharmacyDelivery}
@@ -493,6 +660,17 @@ export default function App() {
       />
 
       <TermsConsentModal open={termsOpen} onClose={() => setTermsOpen(false)} />
+
+      <NasibiEmbedBridge
+        onActions={handleNasibiActions}
+        pendingConsent={pendingConsent}
+        onApproveConsent={handleApproveConsentCheckpoint}
+        onDismissConsent={() => setPendingConsent(null)}
+        publicEmergencyFlags={publicEmergencyFlags}
+        onDismissPublicEmergency={() => setPublicEmergencyFlags(null)}
+        bridgeNotice={bridgeNotice}
+        onDismissBridgeNotice={() => setBridgeNotice(null)}
+      />
     </div>
   )
 }
